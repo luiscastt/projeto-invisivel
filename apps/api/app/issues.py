@@ -88,6 +88,8 @@ def find_duplicates(db, body, request, user=None):
 
 @router.get("/issues")
 def list_issues(request: Request, municipality: str | None = None, state: str | None = None, neighborhood: str | None = None, category: str | None = None, operational_status: str | None = None, verification_status: str | None = None, search: str = "", bbox: str | None = None, demo: bool = False, origin: str | None = None, sort: str = "recent", page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100), db: Session = Depends(get_db, scope="function"), user=Depends(optional_user)):
+    if request.app.state.settings.consultation_only:
+        demo = False
     query = select(Issue).where(Issue.is_demo == demo, Issue.merged_into.is_(None), Issue.operational_status != "source_removed")
     if origin:
         if origin not in {"official", "community"}:
@@ -126,6 +128,8 @@ def list_issues(request: Request, municipality: str | None = None, state: str | 
 @router.get("/issues/{issue_id}")
 def detail(issue_id: str, request: Request, db: Session = Depends(get_db, scope="function"), user=Depends(optional_user)):
     issue = get_issue(db, issue_id)
+    if issue.is_demo and request.app.state.settings.consultation_only:
+        raise HTTPException(404, "Dossiê não encontrado.")
     if issue.merged_into:
         return RedirectResponse(f"/api/v1/issues/{issue.merged_into}")
     return issue_detail(db, issue, request, user)
@@ -135,7 +139,10 @@ def detail(issue_id: str, request: Request, db: Session = Depends(get_db, scope=
 def get_section(issue_id: str, section: str, request: Request, db: Session = Depends(get_db, scope="function"), user=Depends(optional_user)):
     if section not in {"reports", "sources", "updates", "votes"}:
         raise HTTPException(404, "Seção não encontrada.")
-    return issue_detail(db, get_issue(db, issue_id), request, user)[section]
+    issue = get_issue(db, issue_id)
+    if issue.is_demo and request.app.state.settings.consultation_only:
+        raise HTTPException(404, "Dossiê não encontrado.")
+    return issue_detail(db, issue, request, user)[section]
 
 
 @router.post("/issues/{issue_id}/votes")

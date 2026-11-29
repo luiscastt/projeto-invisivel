@@ -1,11 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Detail from "./Detail";
-import Report from "./Report";
 import Dashboard from "./Dashboard";
-import Simulator from "./Simulator";
 import Explore from "./Explore";
 import { IssueRow } from "./ui";
 import { hasIssuePoint, type Issue, label } from "./models";
@@ -80,19 +78,6 @@ it("shows source metadata and processing status separately from resolution witho
   await screen.findByText("Mapa territorial");
   expect(mapMock.mock.calls.at(-1)?.[0].picked).toBeNull();
 });
-it("starts a citizen complement with blank coordinates for an unlocated official dossier", async () => {
-  useApiMock.mockImplementation((path: string) => ({data: path.includes("neighborhoods") ? [] : detail}));
-  render(<MemoryRouter initialEntries={["/relatar?problema=official-1"]}><QueryClientProvider client={new QueryClient()}><Report/></QueryClientProvider></MemoryRouter>);
-  expect((screen.getByLabelText("Latitude") as HTMLInputElement).value).toBe("");
-  expect((screen.getByLabelText("Longitude") as HTMLInputElement).value).toBe("");
-});
-
-it("explains when municipal thematic dossiers are excluded from physical intervention costing", () => {
-  useApiMock.mockImplementation(() => ({data: {id: "simulation-1", municipality_code: "3205002", category: "sanitation", budget: 10000, unit_cost: 1000, strategy: "priority", capacity: 10, selected_count: 0, spent: 0, balance: 10000, issues: [], assumptions: [], disclaimer: "Simulação hipotética", excluded_official_dossiers: 3}}));
-  render(<MemoryRouter initialEntries={["/simulador/simulation-1"]}><Routes><Route path="/simulador/:id" element={<Simulator/>}/></Routes></MemoryRouter>);
-  expect(screen.getByText(/3 dossiês oficiais.*excluídos.*custo por intervenção física/)).toBeTruthy();
-});
-
 it("states the limited Espírito Santo source scope on the non-demo dashboard", () => {
   render(<MemoryRouter><Dashboard/></MemoryRouter>);
   expect(screen.getByText(/Ouvidoria estadual do Espírito Santo · 2025–2026/)).toBeTruthy();

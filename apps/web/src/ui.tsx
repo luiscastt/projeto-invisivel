@@ -1,10 +1,9 @@
 import { Component, useEffect, useRef, type ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   AlertCircle,
   ArrowRight,
   Building2,
-  Check,
   ChevronRight,
   CircleHelp,
   Droplets,
@@ -14,7 +13,6 @@ import {
   Leaf,
   LoaderCircle,
   MapPin,
-  Plus,
   SearchX,
   TrainFront,
   X,
@@ -93,7 +91,7 @@ export function Busy() {
 export function Empty({
   title = "Nenhum dossiê publicado",
   text = "Nenhum dossiê publicado nesta base; isso não indica ausência de problemas no município.",
-  action = true,
+  action = false,
 }: {
   title?: string;
   text?: string;
@@ -107,8 +105,8 @@ export function Empty({
       <strong>{title}</strong>
       <p>{text}</p>
       {action && (
-        <Link className="text-link" to="/relatar">
-          Enviar um relato <ArrowRight size={15} />
+        <Link className="text-link" to="/participar">
+          Ver canais oficiais <ArrowRight size={15} />
         </Link>
       )}
     </div>
@@ -213,31 +211,6 @@ export function Dialog({
         {children}
       </div>
     </dialog>
-  );
-}
-export function LoginGate({ action }: { action: string }) {
-  const here = useLocation();
-  return (
-    <div className="panel gate">
-      <Check className="large-icon" />
-      <h2>Entre para {action}</h2>
-      <p>
-        Sua conta permite acompanhar as contribuições enviadas ao observatório.
-      </p>
-      <Link
-        className="btn primary"
-        to={"/entrar?voltar=" + encodeURIComponent(here.pathname + here.search)}
-      >
-        Entrar na plataforma <ArrowRight size={16} />
-      </Link>
-    </div>
-  );
-}
-export function ReportButton() {
-  return (
-    <Link className="btn primary" to="/relatar">
-      <Plus size={17} /> Novo relato
-    </Link>
   );
 }
 export class ErrorBoundary extends Component<

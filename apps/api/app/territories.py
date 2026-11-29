@@ -131,6 +131,8 @@ def get_indicators(code: str, request: Request):
 @router.get("/territories/{code}/summary")
 def summary(code: str, request: Request, demo: bool = False, db: Session = Depends(get_db, scope="function")):
     m = municipality(request, code)
+    if request.app.state.settings.consultation_only:
+        demo = False
     filters = [Issue.municipality_code == code, Issue.is_demo == demo, Issue.merged_into.is_(None), Issue.operational_status != "source_removed"]
     count = db.scalar(select(func.count()).select_from(Issue).where(*filters)) or 0
     resolved = db.scalar(select(func.count()).select_from(Issue).where(*filters, Issue.operational_status == "verified_resolved")) or 0

@@ -12,7 +12,7 @@ def app(tmp_path):
     catalog = {"states": [{"code": "32", "name": "Espírito Santo", "abbreviation": "ES"}], "municipalities": [{"code": "3205002", "name": "Serra", "state_code": "32", "state_abbreviation": "ES", "center": [-40.3, -20.13]}, {"code": "3205309", "name": "Vitória", "state_code": "32", "state_abbreviation": "ES", "center": [-40.3, -20.3]}]}
     (official / "catalog.json").write_text(json.dumps(catalog), encoding="utf-8")
     (official / "geometry-3205002.json").write_text(json.dumps({"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-40.5, -20.25], [-40.1, -20.25], [-40.1, -19.9], [-40.5, -19.9], [-40.5, -20.25]]]}, "properties": {}}), encoding="utf-8")
-    settings = Settings(database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}", data_dir=tmp_path, official_dir=official, seed_demo=False, rate_limit=10000)
+    settings = Settings(consultation_only=False, database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}", data_dir=tmp_path, official_dir=official, seed_demo=False, rate_limit=10000)
     return create_app(settings)
 
 

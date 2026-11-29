@@ -68,97 +68,71 @@ export function Sources() {
 const content = {
   metodologia: {
     title: "Metodologia",
-    desc: "Como os registros são organizados, verificados e comparados.",
+    desc: "Como ler e interpretar os dados do território.",
     sections: [
-      [
-        "Problemas e relatos",
-        "Um problema representa uma situação localizada. Cada relato preserva a descrição enviada pela pessoa e pode adicionar evidências, referências ou uma atualização ao dossiê. A moderação decide o que publicar.",
-      ],
-      [
-        "Possíveis duplicidades",
-        "A comparação considera o município, a distância entre pontos, a categoria, o texto e a proximidade temporal. A pessoa pode reconhecer o mesmo problema ou propor um novo registro. A equipe revisa o vínculo antes da publicação.",
-      ],
-      [
-        "Verificação e acompanhamento",
-        "A situação operacional descreve o andamento do problema. O grau de verificação identifica a evidência disponível. Os votos de resolvido e não resolvido representam percepções individuais e podem ser alterados ou retirados.",
-      ],
-      [
-        "Indicadores e prioridade",
-        "Cada indicador informa a fonte, a unidade, o período de referência e a escala municipal. Dados ausentes aparecem como indisponíveis. A avaliação de prioridade exige dados sobre gravidade, população afetada e vulnerabilidade. Quando faltam elementos, o registro fica sem pontuação.",
-      ],
-      [
-        "Cenários de investimento",
-        "O simulador divide o orçamento pelo custo unitário hipotético e seleciona registros elegíveis segundo a estratégia escolhida. Cada cenário conserva seus parâmetros e resultados. A comparação não constitui previsão de impacto ou orçamento oficial.",
-      ],
+      ["Registros e dossiês", "A Ouvidoria estadual do ES publica metadados de manifestações. Agrupamos as reclamações selecionadas por município informado, órgão, assunto e ano. Cada dossiê pode reunir vários registros sobre o mesmo tema."],
+      ["Localização e situação", "O mapa marca pontos com coordenadas disponíveis. Registros que só identificam o município aparecem na lista. A situação da manifestação descreve o atendimento administrativo. A resolução do problema depende de evidência própria."],
+      ["Atualização", "A coleta automática consulta as fontes em dias sucessivos. Quando uma base muda, o observatório publica o novo recorte validado. As fichas informam o período e a data da coleta publicada."],
     ],
   },
   sobre: {
     title: "Sobre o INVISIVEL",
-    desc: "Inteligência territorial e participação cidadã.",
+    desc: "Dados públicos para entender o lugar onde você vive.",
     sections: [
-      [
-        "Um observatório para acompanhar o território",
-        "O INVISIVEL reúne dados públicos e contribuições da comunidade em um mapa de problemas coletivos. Cada registro tem localização, fontes, histórico e espaço para acompanhar mudanças.",
-      ],
-      [
-        "Cobertura do projeto",
-        "A navegação utiliza códigos municipais do IBGE. Serra e Vitória, no Espírito Santo, são os municípios piloto. A disponibilidade dos indicadores, dos limites e dos relatos varia conforme o território.",
-      ],
-      [
-        "Participação aberta",
-        "O mapa, os dossiês e os indicadores são públicos. Uma conta permite enviar relatos, acrescentar evidências e votar. O modo de demonstração utiliza registros ilustrativos identificados e mantém a origem dos indicadores oficiais.",
-      ],
+      ["Entenda seu território", "Escolha um município e explore indicadores, serviços, obras e registros oficiais. Abra um dossiê para consultar os dados e sua origem."],
+      ["Cobertura", "A navegação utiliza códigos do IBGE. Serra e Vitória são os municípios piloto, e cada fonte informa sua cobertura."],
+      ["Acompanhe e participe", "O observatório é aberto. Para registrar uma manifestação e obter um protocolo, procure a ouvidoria responsável pelo serviço."],
     ],
   },
   privacidade: {
     title: "Privacidade",
-    desc: "Como a participação e a visibilidade dos dados funcionam.",
+    desc: "Consulta aberta e uso de dados oficiais.",
     sections: [
-      [
-        "Conta e identificação pública",
-        "A plataforma utiliza e-mail e nome público ou pseudônimo para autenticação e atribuição de contribuições. Você pode ocultar seu nome ao enviar um relato. A equipe de moderação mantém o vínculo interno necessário para revisar o envio.",
-      ],
-      [
-        "Localização e imagens",
-        "O formulário solicita a localização do problema. Você pode informar as coordenadas manualmente ou conceder acesso à localização do dispositivo. Imagens ficam privadas até a aprovação. Evite divulgar rostos, placas, endereços pessoais ou outros dados identificáveis.",
-      ],
-      [
-        "Acesso e exclusão",
-        "Em Meu perfil é possível exportar os dados da conta e solicitar a exclusão. Os registros públicos e o histórico de moderação podem ser preservados com anonimização.",
-      ],
-      [
-        "Armazenamento no dispositivo",
-        "O PWA guarda os arquivos públicos da interface para abrir o aplicativo sem conexão. A consulta de dados, o acesso à conta e o envio de relatos exigem conexão. A base cartográfica é fornecida pelo OpenStreetMap quando o mapa é aberto.",
-      ],
-      [
-        "Conteúdo sensível",
-        "Para situações de risco imediato, procure os serviços oficiais de emergência da sua região. Evite incluir denúncias sigilosas ou dados de vítimas nos relatos públicos.",
-      ],
+      ["Dados publicados", "A coleta de reclamações usa metadados públicos como assunto, órgão e situação. A plataforma publica os campos necessários para entender o recorte."],
+      ["Armazenamento no dispositivo", "O aplicativo guarda os arquivos da interface para abrir sem conexão. A consulta das bases precisa de internet."],
+      ["Canais externos", "Os formulários e o acompanhamento de protocolos ficam nos canais oficiais. Consulte a política de privacidade de cada órgão."],
     ],
   },
+  participar: {
+    title: "Canais oficiais",
+    desc: "Encontre a ouvidoria responsável, registre sua manifestação e acompanhe pelo protocolo.",
+    sections: [],
+  },
 };
+const channels = [
+  ["Serra", "Serviços municipais de Serra", "https://serra.es.gov.br/pagina/ouvidoria"],
+  ["Espírito Santo", "Serviços e órgãos do governo estadual", "https://ouvidoria.es.gov.br/"],
+  ["Fala.BR", "Manifestações e acesso à informação no âmbito federal", "https://falabr.cgu.gov.br/"],
+  ["Painel Resolveu?", "Consulte estatísticas públicas de ouvidoria", "https://centralpaineis.cgu.gov.br/visualizar/resolveu"],
+];
 export function Info({ page }: { page: keyof typeof content }) {
   const data = content[page];
   return (
     <>
       <PageTitle title={data.title} description={data.desc} />
-      <section className="panel prose article">
-        {data.sections.map(([heading, p]) => (
-          <section key={heading}>
-            <h2>{heading}</h2>
-            <p>{p}</p>
-          </section>
-        ))}
-        <div className="actions">
-          <Link
-            className="btn secondary"
-            to={page === "privacidade" ? "/perfil" : "/fontes"}
-          >
-            {page === "privacidade" ? "Meu perfil" : "Consultar fontes"}
-            <ArrowUpRight size={15} />
+      {page === "participar" ? (
+        <section className="source-grid" aria-label="Ouvidorias e painéis">
+          {channels.map(([name, description, url]) => (
+            <article className="panel prose" key={name}>
+              <h2>{name}</h2>
+              <p>{description}</p>
+              <External url={url}>Abrir canal oficial</External>
+            </article>
+          ))}
+        </section>
+      ) : (
+        <section className="panel prose article">
+          {data.sections.map(([heading, description]) => (
+            <section key={heading}>
+              <h2>{heading}</h2>
+              <p>{description}</p>
+            </section>
+          ))}
+          <Link className="btn secondary" to="/fontes">
+            Consultar fontes <ArrowUpRight size={15} />
           </Link>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

@@ -36,6 +36,8 @@ def user_json(user):
 
 def optional_user(request: Request, db: Session = Depends(get_db, scope="function")):
     settings = request.app.state.settings
+    if settings.consultation_only:
+        return None
     bearer = request.headers.get("authorization", "")
     if bearer.startswith("Bearer ") and settings.auth_provider == "supabase":
         try:

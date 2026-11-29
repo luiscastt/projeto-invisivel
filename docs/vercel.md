@@ -8,7 +8,9 @@ Implantação de produção validada em 22/11/2026: https://projeto-invisivel.ve
 - `web`: Vite em `apps/web`, build próprio para `dist`, público nas outras rotas. Fallback SPA mantém links diretos como `/dados`.
 - Sem bindings internos: as chamadas são do navegador para `/api/v1` no domínio público; o frontend estático não faz chamadas entre funções. Não exponha URLs internas como variáveis VITE_.
 
-## Variáveis necessárias
+## Variáveis de implantação
+
+Para o observatório público, mantenha `CONSULTATION_ONLY=true` (padrão), `APP_ENV=production` e as variáveis do PostgreSQL. As configurações de Supabase Auth, moderação e armazenamento abaixo registram a implantação anterior e são pertinentes ao modo legado ou à leitura de fotos históricas.
 
 ```dotenv
 APP_ENV=production

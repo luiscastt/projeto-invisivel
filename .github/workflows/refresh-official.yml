@@ -1,0 +1,41 @@
+name: Atualizar fontes oficiais
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/refresh-official.yml
+permissions:
+  contents: write
+concurrency:
+  group: official-data-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Coletar e comparar dados
+        id: collect
+        continue-on-error: true
+        run: uv run python -m pipelines.refresh
+        env:
+          PORTAL_TRANSPARENCIA_API_KEY: ${{ secrets.PORTAL_TRANSPARENCIA_API_KEY }}
+      - name: Publicar alterações de dados
+        run: |
+          git add -- data/official/
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "INVISIVEL"
+          git config user.email "bfluis8@gmail.com"
+          git commit -m "data: atualizar fontes oficiais"
+          git push origin HEAD:main
+      - name: Sinalizar falhas de coleta
+        if: steps.collect.outcome == 'failure'
+        run: exit 1

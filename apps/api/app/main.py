@@ -5,7 +5,7 @@ import logging
 import time
 from pathlib import Path
 from urllib.parse import urlparse
-from fastapi import FastAPI, Request
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -32,7 +32,7 @@ def create_app(settings=None):
         yield
         engine.dispose()
 
-    app = FastAPI(title="INVISIVEL — API pública", version="0.1.0", description="Inteligência territorial com proveniência, participação moderada e simulações hipotéticas. Dados pessoais e pendências não são públicos.", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
+    app = FastAPI(title="INVISIVEL — API pública", version="0.1.0", description="Observatório aberto de dados oficiais e dossiês territoriais.", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
     app.state.engine, app.state.settings = engine, settings
     app.add_middleware(RequestSizeLimit)
     windows = defaultdict(deque)
@@ -105,8 +105,15 @@ def create_app(settings=None):
     def health():
         return {"status": "ok", "environment": settings.app_env, "version": "0.1.0"}
 
-    for router in [security.router, security.account_router, territories.router, official_context.router, issues.router, moderation.router, uploads.router, simulations.router]:
+    for router in [territories.router, official_context.router, issues.router, uploads.router]:
+        if settings.consultation_only:
+            public = APIRouter()
+            public.routes.extend(route for route in router.routes if route.methods == {"GET"})
+            router = public
         app.include_router(router, prefix="/api/v1")
+    if not settings.consultation_only:
+        for router in [security.router, security.account_router, moderation.router, simulations.router]:
+            app.include_router(router, prefix="/api/v1")
 
     # Built frontend can be served by one process for local review/containers.
     dist = ROOT / "apps/web/dist"

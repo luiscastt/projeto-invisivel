@@ -10,7 +10,6 @@
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.89.0",
     "@tanstack/react-query": "^5.90.0",
     "lucide-react": "^0.562.0",
     "maplibre-gl": "^5.15.0",

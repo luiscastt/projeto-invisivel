@@ -1,17 +1,12 @@
 import { lazy, Suspense, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
-  CheckCircle2,
   Clock3,
   MapPin,
-  MessageSquarePlus,
-  MinusCircle,
   Share2,
 } from "lucide-react";
-import { api, errorText, post, useApi } from "./api";
-import { useApp } from "./context";
+import { useApi } from "./api";
 import {
   categories,
   date,
@@ -19,7 +14,6 @@ import {
   hasIssuePoint,
   type Indicator,
   type IssueDetail,
-  type Vote,
 } from "./models";
 import { Busy, Err, External, PageTitle, Tag } from "./ui";
 import { Indicators } from "./Dashboard";
@@ -35,29 +29,10 @@ export default function Detail() {
   return <Dossier key={q.data.id} item={q.data} />;
 }
 function Dossier({ item: i }: { item: IssueDetail }) {
-  const { user } = useApp(),
-    cache = useQueryClient(),
-    [busy, setBusy] = useState(false),
-    [message, setMessage] = useState(""),
-    [linkCopied, setLinkCopied] = useState("");
+  const [linkCopied, setLinkCopied] = useState("");
   const stats = useApi<Indicator[]>(
     "/territories/" + i.municipality_code + "/indicators",
   );
-  const vote = async (v: Vote | null) => {
-    setBusy(true);
-    setMessage("");
-    try {
-      const path = "/issues/" + i.id + "/votes";
-      if (v) await post(path, { vote: v });
-      else await api(path, { method: "DELETE" });
-      await cache.invalidateQueries({ queryKey: ["/issues/" + i.id] });
-      setMessage(v ? "Percepção registrada." : "Voto removido.");
-    } catch (e) {
-      setMessage(errorText(e));
-    } finally {
-      setBusy(false);
-    }
-  };
   const share = async () => {
     try {
       if (navigator.share)
@@ -120,11 +95,6 @@ function Dossier({ item: i }: { item: IssueDetail }) {
                 · {i.priority.reason}
               </dd>
             </dl>
-            {user.data?.role === "admin" && (
-              <Link className="text-link" to={"/admin?problema=" + i.id}>
-                Gerenciar este dossiê
-              </Link>
-            )}
           </section>
           {i.origin === "official" && (
             <section className="panel prose">
@@ -163,10 +133,6 @@ function Dossier({ item: i }: { item: IssueDetail }) {
               </article>
             ))}
             {!i.reports.length && <p>Nenhum relato publicado.</p>}
-            <Link className="btn secondary" to={"/relatar?problema=" + i.id}>
-              <MessageSquarePlus size={16} />
-              Complementar problema
-            </Link>
           </section>
           <section className="panel prose">
             <h2>Evidências e fontes</h2>
@@ -220,55 +186,9 @@ function Dossier({ item: i }: { item: IssueDetail }) {
         </div>
         <aside className="stack">
           <section className="panel prose">
-            <div className="eyebrow dark">PERCEPÇÃO COMUNITÁRIA</div>
-            <h2>O problema foi resolvido?</h2>
-            <p>
-              Os votos registram a percepção dos participantes. A verificação
-              depende de evidências.
-            </p>
-            <div className="vote-options">
-              {(["RESOLVED", "UNRESOLVED"] as const).map((v) => (
-                <button
-                  key={v}
-                  className={
-                    "btn secondary " + (i.votes.my_vote === v ? "selected" : "")
-                  }
-                  aria-pressed={i.votes.my_vote === v}
-                  disabled={!user.data || busy}
-                  onClick={() => vote(v)}
-                >
-                  {v === "RESOLVED" ? (
-                    <CheckCircle2 size={16} />
-                  ) : (
-                    <MinusCircle size={16} />
-                  )}{" "}
-                  {v === "RESOLVED" ? "Resolvido" : "Não resolvido"}
-                  <b>
-                    {v === "RESOLVED" ? i.votes.resolved : i.votes.unresolved}
-                  </b>
-                </button>
-              ))}
-            </div>
-            {!user.data && (
-              <Link
-                className="text-link"
-                to={
-                  "/entrar?voltar=" + encodeURIComponent("/problemas/" + i.id)
-                }
-              >
-                Entre para votar
-              </Link>
-            )}
-            {i.votes.my_vote && (
-              <button
-                disabled={busy}
-                className="text-btn"
-                onClick={() => vote(null)}
-              >
-                Remover meu voto
-              </button>
-            )}
-            <div role="status">{message}</div>
+            <h2>Onde registrar uma manifestação</h2>
+            <p>Use a ouvidoria responsável pelo serviço e guarde o protocolo para acompanhar a resposta.</p>
+            <Link className="text-link" to="/participar">Ver canais oficiais</Link>
           </section>
           <section className="panel">
             <div className="panel-title">

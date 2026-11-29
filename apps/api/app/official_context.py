@@ -97,6 +97,23 @@ def augment_sources(request, original):
     omb = load_file(request, "ombudsman-es.json")
     if omb:
         result["ouvidoria-es"] = {"id": "ouvidoria-es", "name": "Ouvidoria estadual · dados agregados", "organization": "Governo do Espírito Santo", "url": omb["source_url"], "description": "Manifestações de 2025 agregadas por município informado, tipo e situação.", "status": "active", "last_synced": omb.get("fetched_at"), "reference": omb["year"], "granularity": "municipality", "records": omb["quality"]["accepted_rows"], "notes": f"{omb['quality']['unmapped_rows']} registros sem vínculo territorial não foram redistribuídos. Não é a base federal do Fala.BR e não publica protocolos ou textos individuais."}
+    complaints = load_file(request, "reported-problems-manifest.json")
+    if complaints:
+        years = sorted({resource["year"] for resource in complaints["resources"]})
+        result["official-complaints-es"] = {
+            "id": "official-complaints-es",
+            "name": "Reclamações nos dossiês",
+            "organization": "SECONT · Governo do Espírito Santo",
+            "url": "https://dados.es.gov.br/dataset/manifestacoes-da-ouvidoria",
+            "description": "Metadados públicos de reclamações selecionadas sobre serviços coletivos.",
+            "status": "active",
+            "last_synced": complaints["fetched_at"],
+            "stale": load_file(request, "refresh-status.json", {}).get("complaints") == "failed",
+            "reference": ", ".join(str(year) for year in years) or None,
+            "granularity": "municipality",
+            "records": complaints["quality"]["accepted_rows"],
+            "notes": "Agrupadas em dossiês por órgão, tema, município informado e ano.",
+        }
     if "fala-br" in result:
         result["fala-br"]["notes"] = "GET de manifestações retornou HTTP 401 sem token. Exige conta webservice autorizada. Painel público: https://centralpaineis.cgu.gov.br/visualizar/resolveu."
     mappings=[('services-manifest.json',{'cnes':'cnes','obrasgov':'obrasgov','transparencia':'portal-transparencia'}),('es-manifest.json',{'sedu-schools':'sedu-es','ouvidoria-es':'ouvidoria-es'})]

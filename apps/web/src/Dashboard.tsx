@@ -9,7 +9,6 @@ import {
   Map as MapIcon,
   MapPin,
   MessagesSquare,
-  Plus,
   ScanLine,
 } from "lucide-react";
 import { useApp } from "./context";
@@ -103,15 +102,13 @@ export function Indicators({ items }: { items: Indicator[] }) {
   );
 }
 export default function Dashboard() {
-  const { city, demo } = useApp(),
+  const { city } = useApp(),
     summary = useApi<Summary>(
-      "/territories/" + city.code + "/summary?demo=" + demo,
+      "/territories/" + city.code + "/summary",
     ),
     issues = useApi<IssuePage>(
       "/issues?municipality=" +
         city.code +
-        "&demo=" +
-        demo +
         "&sort=recent&page=1&page_size=50",
     );
   const counts = summary.data?.counts;
@@ -144,14 +141,15 @@ export default function Dashboard() {
           </div>
           <h1>Panorama territorial</h1>
           <p>
-            Explore os dados públicos e acompanhe os problemas de {city.name}.
+            Explore os serviços públicos, indicadores e reclamações registradas em {city.name}.
           </p>
           <div className="hero-actions">
             <Link className="btn lime" to="/explorar">
               <Compass size={17} /> Explorar mapa <ArrowUpRight size={15} />
             </Link>
-            <Link className="hero-link" to="/relatar">
-              <Plus size={16} /> Novo relato
+            <Link className="hero-link" to="/problemas">Ver dossiês</Link>
+            <Link className="hero-link" to="/participar">
+              <ArrowUpRight size={16} /> Canais oficiais
             </Link>
           </div>
         </div>
@@ -176,7 +174,7 @@ export default function Dashboard() {
           {" "}Dossiês oficiais são agrupamentos temáticos, não uma contagem de ocorrências físicas únicas. O registro oficial não comprova o problema nem sua solução.
         </p>
       )}
-      {!demo && (
+      {!summary.isLoading && (
         <p className="footnote">
           Base inicial de manifestações oficiais: {officialSources.length ? officialSources.join("; ") : "sem cobertura para este município"}.
           {" "}A cobertura não inclui todas as manifestações nem todos os canais municipais e federais.

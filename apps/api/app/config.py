@@ -28,6 +28,7 @@ class Settings(BaseSettings):
         if (os.environ.get("VERCEL_PROJECT_PRODUCTION_URL") if os.environ.get("VERCEL_ENV") == "production" else os.environ.get("VERCEL_URL"))
         else "http://127.0.0.1:5173"
     ))
+    consultation_only: bool = True
     seed_demo: bool = True
     rate_limit: int = 180
     session_days: int = 7
@@ -52,7 +53,7 @@ class Settings(BaseSettings):
 
     def check_production(self):
         if self.app_env == "production":
-            if self.auth_provider != "supabase" or not self.supabase_url.startswith("https://") or not self.supabase_anon_key:
+            if not self.consultation_only and (self.auth_provider != "supabase" or not self.supabase_url.startswith("https://") or not self.supabase_anon_key):
                 raise RuntimeError("Produção exige Supabase Auth configurado, com e-mail verificado.")
             if not self.database_url.startswith("postgresql"):
                 raise RuntimeError("Produção exige PostgreSQL.")

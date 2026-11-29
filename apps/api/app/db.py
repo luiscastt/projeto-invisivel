@@ -117,7 +117,8 @@ def initialize_database(engine, settings):
                 connection.execute(text(f'ALTER TABLE {target} ENABLE ROW LEVEL SECURITY'))
                 connection.execute(text(f'REVOKE ALL ON TABLE {target} FROM PUBLIC, anon, authenticated'))
         with Session(bind=connection) as db:
-            bootstrap(db, settings)
+            if not settings.consultation_only:
+                bootstrap(db, settings)
             snapshot = settings.official_dir / "reported-problems-es.json.gz"
             if snapshot.is_file():
                 from pipelines.reported_problems import import_snapshot

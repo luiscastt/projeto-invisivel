@@ -1,13 +1,21 @@
-# Apresentação breve do INVISIVEL
+# Roteiro para o vídeo do INVISIVEL
 
-O **INVISIVEL** é uma plataforma de inteligência territorial e participação cidadã que reúne dados públicos e relatos da comunidade para tornar problemas coletivos visíveis e acompanháveis. Pelo mapa, o usuário consulta indicadores, escolas, estabelecimentos de saúde, obras e convênios oficiais. O sistema já começa com reclamações oficiais existentes, agrupadas por tema e com a fonte preservada. Em Serra, o recorte de 2025–2026 reúne 3.418 reclamações em 124 dossiês, sem inventar endereço ou afirmar resolução. Também pode relatar um problema, acrescentar evidências e acompanhar sua evolução em um dossiê revisado pela moderação. O sistema sugere relatos semelhantes para evitar duplicidades, registra a percepção da comunidade e permite comparar cenários hipotéticos de investimento. O diferencial é conectar **território, dados oficiais e participação**, distinguindo informação governamental, relato ainda não comprovado e simulação.
+Duração aproximada de 90 segundos. Abra o INVISIVEL em Serra antes de gravar.
 
-## Demonstração em três minutos
+**0:00–0:20 · Visão geral**
 
-1. Selecionar Serra e conferir população, fonte e ano.
-2. Abrir Dados e serviços e mostrar saúde, escolas, obras, convênios, SINISA e ouvidoria estadual.
-3. Abrir Problemas e um dossiê de origem oficial; mostrar o órgão, os registros e explicar que encerramento da manifestação não comprova solução. A demonstração continua disponível separadamente para testar participação e moderação.
-4. Mostrar votação e esclarecer que ela não comprova resolução.
-5. Comparar dois cenários de investimento e destacar o caráter hipotético.
+“Olá, turma. Este é o INVISIVEL, um observatório que reúne informações públicas para a gente entender melhor o município onde vive. Qualquer pessoa pode abrir o site e consultar os dados. Vou usar Serra como exemplo.”
 
-O piloto detalhado atende Serra e Vitória. A navegação é nacional, mas a cobertura varia por fonte. O INVISIVEL não substitui uma ouvidoria oficial: organiza evidências e apoia a discussão de prioridades.
+**0:20–0:45 · Problemas e um dossiê**
+
+“Aqui aparecem reclamações já registradas na Ouvidoria estadual do Espírito Santo. O sistema agrupa as manifestações por tema, órgão e ano. Neste dossiê posso ver o assunto, a situação informada pela ouvidoria e a fonte original. Quando o registro só indica o município, ele fica disponível na lista. O mapa usa as coordenadas quando a fonte fornece essa informação.”
+
+**0:45–1:10 · Dados e serviços**
+
+“Em Dados e serviços, posso consultar estabelecimentos de saúde, escolas, obras e dados de saneamento. A área de fontes mostra de onde os dados vieram, qual período eles cobrem e quando a versão publicada foi coletada. As bases conectadas são consultadas automaticamente.”
+
+**1:10–1:30 · Canais oficiais**
+
+“Se eu precisar registrar uma manifestação, a página Canais oficiais me encaminha à ouvidoria responsável. O protocolo e a resposta ficam no canal oficial. O INVISIVEL ajuda a encontrar a informação e a saber por onde começar.”
+
+Feche com a página Canais oficiais e mostre o endereço do site na tela.

@@ -11,7 +11,7 @@ import {
 import { useApp } from "./context";
 import { params, useApi } from "./api";
 import { categories, label, type IssuePage, type Neighborhood } from "./models";
-import { Busy, Empty, Err, IssueRow, PageTitle, ReportButton } from "./ui";
+import { Busy, Empty, Err, IssueRow, PageTitle } from "./ui";
 const TerritoryMap = lazy(() => import("./TerritoryMap"));
 const operational = [
   "not_assessed",
@@ -23,7 +23,7 @@ const operational = [
   "contested",
 ];
 export default function Explore({ mapView = false }: { mapView?: boolean }) {
-  const { city, demo } = useApp(),
+  const { city } = useApp(),
     [q, setQ] = useSearchParams(),
     [extra, setExtra] = useState(false);
   const page = Math.max(1, Number(q.get("pagina")) || 1);
@@ -47,7 +47,6 @@ export default function Explore({ mapView = false }: { mapView?: boolean }) {
     "/issues?" +
       params({
         municipality: city.code,
-        demo,
         search: get("busca"),
         category: get("categoria"),
         origin: get("origem"),
@@ -79,7 +78,7 @@ export default function Explore({ mapView = false }: { mapView?: boolean }) {
           "."
         }
       >
-        <ReportButton />
+        <Link className="btn secondary" to="/participar">Canais oficiais</Link>
       </PageTitle>
       <section className="panel filter-panel">
         <div className="filters">

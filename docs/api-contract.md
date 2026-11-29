@@ -1,5 +1,7 @@
 # Contrato de integração do MVP
 
+O observatório publicado expõe apenas as rotas de consulta da API. Para consultar o contrato público, abra `/api/docs` na Vercel. As rotas de conta, registro de relatos, votos, administração e simulação abaixo documentam o modo legado, usado pelos testes de regressão.
+
 Atualização: `GET /territories/{code}/context` retorna os cadastros oficiais de saúde, escolas, obras, convênios, gestão SINISA e agregados da ouvidoria estadual. `GET /territories/{code}/facilities` retorna GeoJSON somente dos pontos compatíveis com os limites municipais disponíveis, com contadores de qualidade. Esses registros não são inseridos em `/issues`. Coleções indicam `available`, `total`, `fetched_at`, `stale` quando pertinente e notas de cobertura. SINISA preserva o período 2023 da edição 2024; escolas são somente a rede estadual do ES e ouvidoria estadual não é a API operacional federal.
 
 API prefix `/api/v1`, JSON, cookies same-origin, erros `{detail: string}`. Lista territorial e catálogo retornam arrays. Datas ISO UTC. Códigos IBGE são strings. GET público sem autenticação; escritas exigem sessão. Categorias `infrastructure`, `sanitation`, `mobility`, `education`, `health`, `environment`. Estados de acompanhamento `reported`, `corroborated`, `in_progress`, `declared_resolved`, `verified_resolved`, `contested`.
