@@ -29,7 +29,9 @@ try{
  console.log('PASS public consultation and retired account/simulation routes');
  for(const route of ['/explorar','/problemas','/fontes','/dados','/metodologia','/sobre','/privacidade']){await visit(route);assert(!(await page.getByRole('heading',{name:'Algo não saiu como esperado'}).count()),route)}
  await visit('/dados');await page.getByRole('heading',{name:'Saúde · Serra',exact:true}).waitFor();await page.getByRole('tab',{name:'Educação',exact:true}).click();await page.getByRole('heading',{name:'Educação · Serra',exact:true}).waitFor();await page.getByRole('tab',{name:'Saneamento',exact:true}).click();await page.getByRole('heading',{name:'SINISA · Gestão Municipal',exact:true}).waitFor();await page.getByRole('tab',{name:'Ouvidoria',exact:true}).click();await page.getByRole('heading',{name:/^Ouvidoria estadual/}).waitFor();
- console.log('PASS official health, education, SINISA and ombudsman context tabs');
+ await page.getByRole('heading',{name:'Fala.BR · reclamações a órgãos federais'}).waitFor();
+ await page.getByRole('link',{name:'Dados abertos da CGU'}).waitFor();
+ console.log('PASS official health, education, SINISA and state/federal ombudsman context');
  await visit('/');await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:'work/mobile-final.png',fullPage:true});
  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:'work/desktop-final.png',fullPage:true});
  await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await page.evaluate(()=>navigator.serviceWorker.ready);const cache=await page.evaluate(async()=>{let keys=[];for(const name of await caches.keys())for(const req of await(await caches.open(name)).keys())keys.push(new URL(req.url).pathname);return keys});assert(cache.length>5);assert(cache.every(p=>!p.startsWith('/api')));await context.setOffline(true);await page.reload();await page.getByText('INVISIVEL',{exact:true}).first().waitFor();await context.setOffline(false);

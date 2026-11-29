@@ -12,7 +12,7 @@ Em Serra, o recorte inicial de 2025–2026 reuniu **3.418 reclamações oficiais
 | CNES, Obrasgov e Portal da Transparência | Saúde, obras e convênios no recorte piloto |
 | SEDU/ES e SINISA | Escolas estaduais e gestão municipal do saneamento |
 | SECONT/ES | Agregados e dossiês temáticos a partir de reclamações públicas |
-| CGU | Acesso ao Fala.BR e ao Painel Resolveu? pelos canais oficiais |
+| CGU | Estatísticas municipais de reclamações federais do Fala.BR e acesso ao Painel Resolveu? |
 
 As fichas informam cobertura e data da coleta publicada. Veja o [método dos dossiês](docs/data-sources/reported-problems.md), [ouvidoria e educação](docs/data-sources/ouvidoria-educacao.md) e [SINISA](docs/data-sources/sinisa-2024.md).
 
@@ -20,7 +20,7 @@ As fichas informam cobertura e data da coleta publicada. Veja o [método dos dos
 
 O workflow **Atualizar fontes oficiais** roda diariamente, às 06h23 de Brasília, sujeito ao agendamento do GitHub. Ele consulta as fontes conectadas, incluindo novas edições anuais compatíveis no catálogo da ouvidoria estadual. Quando a coleta falha, preserva o recorte anterior da fonte afetada e publica as alterações disponíveis na branch principal. A integração Git da Vercel publica a nova versão, e o backend reconcilia os dossiês com o banco. Mudanças em documentos sem API compatível, como a planilha SINISA, exigem nova importação.
 
-O Portal da Transparência precisa do secret de repositório `PORTAL_TRANSPARENCIA_API_KEY` para coleta agendada. A API operacional do Fala.BR exige autorização da CGU, credenciais da aplicação e usuário de serviço ativo. Uma conta pessoal gov.br não fornece esse acesso. O catálogo aponta para os canais públicos enquanto a integração institucional permanece pendente.
+O Portal da Transparência usa o secret de repositório `PORTAL_TRANSPARENCIA_API_KEY` na coleta agendada. A coleta do Fala.BR usa as duas edições anuais mais recentes no [arquivo público mensal da CGU](https://www.gov.br/cgu/pt-br/acesso-a-informacao/dados-abertos/arquivos/ouvidoria). Guarda somente as contagens de reclamações dirigidas à esfera federal, por ano e município declarado para o fato. O arquivo é baixado novamente quando a CGU publica outra versão. A API operacional do Fala.BR exige autorização da CGU, credenciais da aplicação e usuário de serviço ativo.
 
 Para executar a mesma coleta localmente, utilize `npm run refresh:data`. A saída vai para `data/official/`. Revise os dados e manifestos antes de versionar uma coleta manual.
 

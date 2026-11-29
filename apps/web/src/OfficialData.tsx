@@ -8,9 +8,33 @@ import { Busy, Empty, Err, External, PageTitle, Tag } from "./ui";
 
 type Item={id:string;name:string;latitude?:number|null;longitude?:number|null;attends_sus?:boolean|null;status?:string|null;planned_investment?:number|null;amount?:number|null;released?:number|null;source_url?:string;updated_at?:string;start?:string;end?:string};
 type Collection={available:boolean;items:Item[];total:number|null;notes:string;fetched_at?:string};
-export type OfficialContext={municipality_code:string;health:Collection;education:Collection;works:Collection;funding:Collection;sanitation_management:{available:boolean;notes:string;record:null|{reference_year:string;responded:boolean;information:{code:string;label:string;value:string|number|boolean|null;unit?:string}[]};manifest:Record<string,unknown>};ombudsman:{available:boolean;total:number|null;year?:string;notes:string;source_url?:string;quality?:{unmapped_rows:number};by_type:Record<string,number>;by_status:Record<string,number>};falabr:{available:boolean;notes:string;public_dashboard_url:string}};
+type FalaBr = {
+  notes: string;
+  public_dashboard_url: string;
+  public_counts: {by_year: Record<string, number>; source_url: string; fetched_at: string; stale: boolean} | null;
+};
+export type OfficialContext={municipality_code:string;health:Collection;education:Collection;works:Collection;funding:Collection;sanitation_management:{available:boolean;notes:string;record:null|{reference_year:string;responded:boolean;information:{code:string;label:string;value:string|number|boolean|null;unit?:string}[]};manifest:Record<string,unknown>};ombudsman:{available:boolean;total:number|null;year?:string;notes:string;source_url?:string;quality?:{unmapped_rows:number};by_type:Record<string,number>;by_status:Record<string,number>};falabr:FalaBr};
 const tabs={health:"Saúde",education:"Educação",works:"Obras",funding:"Convênios",sanitation_management:"Saneamento",ombudsman:"Ouvidoria"};
 type Tab=keyof typeof tabs;
+
+function FederalComplaints({ data }: {data: FalaBr}) {
+  const counts = data.public_counts;
+  return <>
+    <h3>Fala.BR · reclamações a órgãos federais</h3>
+    <p>{data.notes}</p>
+    {counts ? <>
+      <dl className="details">
+        {Object.entries(counts.by_year).map(([year, total]) => (
+          <div key={year}><dt>{year}</dt><dd>{number(total)}</dd></div>
+        ))}
+      </dl>
+      <p className="muted">Coleta em {date(counts.fetched_at)}{counts.stale ? " · Cópia anterior" : ""}</p>
+      <p><External url={counts.source_url}>Dados abertos da CGU</External></p>
+    </> : <p>Estatísticas federais indisponíveis nesta versão.</p>}
+    <External url={data.public_dashboard_url}>Abrir Painel Resolveu? da CGU <ExternalLink size={14}/></External>
+  </>;
+}
+
 export default function OfficialData(){
  const {city}=useApp();const q=useApi<OfficialContext>(`/territories/${city.code}/context`);
  const [tab,setTab]=useState<Tab>('health'),[search,setSearch]=useState(''),[page,setPage]=useState(1),[sus,setSus]=useState(false);
@@ -37,7 +61,7 @@ export default function OfficialData(){
  </>}
  </section>}
  {tab==='sanitation_management'&&<section className="panel prose" role="tabpanel"><h2>SINISA · Gestão Municipal</h2><p>{data.sanitation_management.notes}</p>{data.sanitation_management.record?<><Tag>Referência {data.sanitation_management.record.reference_year}</Tag><p>Município respondeu à coleta: {data.sanitation_management.record.responded?'Sim':'Não'}</p><dl className="official-information">{data.sanitation_management.record.information.map(i=><div key={i.code}><dt>{i.label}<small>{i.code}{i.unit?' · '+i.unit:''}</small></dt><dd>{i.value==null?'Não informado':String(i.value)}</dd></div>)}</dl></>:<Empty title="Sem declaração municipal importada" text="A ausência não indica inexistência de serviços." action={false}/>}</section>}
- {tab==='ombudsman'&&<section className="panel prose" role="tabpanel"><h2>Ouvidoria estadual · {data.ombudsman.year||'sem período'}</h2><p>{data.ombudsman.notes}</p>{data.ombudsman.available?<><p><strong>{number(data.ombudsman.total||0)}</strong> manifestações com este município informado. Essa contagem não representa problemas cadastrados no INVISIVEL.</p><div className="result-grid">{(['by_type','by_status'] as const).map(k=><div key={k}><h3>{k==='by_type'?'Por tipo':'Por situação'}</h3><dl className="details">{Object.entries(data.ombudsman[k]).map(([name,value])=><div key={name}><dt>{name}</dt><dd>{number(value)}</dd></div>)}</dl></div>)}</div><p>{number(data.ombudsman.quality?.unmapped_rows||0)} registros estaduais sem vínculo municipal ficaram fora das contagens locais.</p>{data.ombudsman.source_url&&<External url={data.ombudsman.source_url}>Fonte estadual</External>}</>:<p>Não há base estadual importada para este município.</p>}<hr/><h3>Fala.BR e Painel Resolveu?</h3><p>{data.falabr.notes}</p><External url={data.falabr.public_dashboard_url}>Abrir Painel Resolveu? da CGU <ExternalLink size={14}/></External></section>}
+ {tab==='ombudsman'&&<section className="panel prose" role="tabpanel"><h2>Ouvidoria estadual · {data.ombudsman.year||'sem período'}</h2><p>{data.ombudsman.notes}</p>{data.ombudsman.available?<><p><strong>{number(data.ombudsman.total||0)}</strong> manifestações com este município informado. Essa contagem não representa problemas cadastrados no INVISIVEL.</p><div className="result-grid">{(['by_type','by_status'] as const).map(k=><div key={k}><h3>{k==='by_type'?'Por tipo':'Por situação'}</h3><dl className="details">{Object.entries(data.ombudsman[k]).map(([name,value])=><div key={name}><dt>{name}</dt><dd>{number(value)}</dd></div>)}</dl></div>)}</div><p>{number(data.ombudsman.quality?.unmapped_rows||0)} registros estaduais sem vínculo municipal ficaram fora das contagens locais.</p>{data.ombudsman.source_url&&<External url={data.ombudsman.source_url}>Fonte estadual</External>}</>:<p>Não há base estadual importada para este município.</p>}<hr/><FederalComplaints data={data.falabr}/></section>}
  </>}
  </>;
 }

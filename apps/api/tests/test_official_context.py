@@ -33,10 +33,15 @@ def test_sinisa_gzip_and_missing_financial_values(client, app):
 def test_public_ombudsman_only_aggregate_and_no_false_falabr_connection(client, app):
     root = app.state.settings.official_dir
     (root / "ombudsman-es.json").write_text(json.dumps({"year": "2025", "municipalities": {"3205002": {"total": 12, "by_type": {"Reclamação": 12}, "by_status": {"Encerrada": 12}}}, "quality": {"unmapped_rows": 3}, "source_url": "https://dados.es.gov.br"}), encoding="utf-8")
+    (root / "falabr-public.json").write_text(json.dumps({
+        "years": ["2025"], "municipalities": {"3205002": {"2025": 30}},
+        "source_url": "https://www.gov.br/cgu", "fetched_at": "2026-11-29T13:00:00Z",
+    }), encoding="utf-8")
     data = client.get("/api/v1/territories/3205002/context").json()
     assert data["ombudsman"]["total"] == 12
     assert data["falabr"]["available"] is False
     assert data["falabr"]["authentication_required"] is True
+    assert data["falabr"]["public_counts"]["by_year"] == {"2025": 30}
     assert "Protocolo" not in json.dumps(data)
 
 

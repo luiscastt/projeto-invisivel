@@ -12,7 +12,7 @@ Duração aproximada de 90 segundos. Abra o INVISIVEL em Serra antes de gravar.
 
 **0:45–1:10 · Dados e serviços**
 
-“Em Dados e serviços, posso consultar estabelecimentos de saúde, escolas, obras e dados de saneamento. A área de fontes mostra de onde os dados vieram, qual período eles cobrem e quando a versão publicada foi coletada. As bases conectadas são consultadas automaticamente.”
+“Em Dados e serviços, posso consultar unidades de saúde, escolas, obras e saneamento. Na aba Ouvidoria, também vejo quantas reclamações foram enviadas a órgãos federais pelo Fala.BR neste município. O catálogo identifica as fontes e as datas de coleta.”
 
 **1:10–1:30 · Canais oficiais**
 

@@ -30,6 +30,27 @@ def school_items(request, code):
     return {"available": True, "items": items, "total": len(items), "stale":stale,"fetched_at": data.get("fetched_at"), "notes": "SEDU/ES: apenas escolas da rede estadual. Código INEP é identificador; este cadastro não substitui o Censo Escolar nacional completo."+(' Última coleta falhou; exibindo o cache anterior.' if stale else '')}
 
 
+def falabr_context(request, code):
+    public = load_file(request, "falabr-public.json")
+    counts = None
+    if public:
+        local = public["municipalities"].get(code, {})
+        counts = {
+            "by_year": {year: local.get(year, 0) for year in public["years"]},
+            "source_url": public["source_url"],
+            "fetched_at": public["fetched_at"],
+            "stale": load_file(request, "refresh-status.json", {}).get("sync_falabr_public") == "failed",
+        }
+    return {
+        "available": False,
+        "authentication_required": True,
+        "documentation_url": "https://falabr.cgu.gov.br/help",
+        "public_dashboard_url": "https://centralpaineis.cgu.gov.br/visualizar/resolveu",
+        "public_counts": counts,
+        "notes": "Reclamações dirigidas a órgãos da esfera federal, agrupadas pelo município onde os fatos foram declarados no Fala.BR. Fonte mensal da CGU. Registros sem município identificado ficam fora dos totais locais.",
+    }
+
+
 def context(request, code):
     municipality(request, code)
     ombudsman = load_file(request, "ombudsman-es.json")
@@ -38,7 +59,7 @@ def context(request, code):
         omb = {"available": True, "year": ombudsman["year"], "quality": ombudsman.get("quality"), "source_url": ombudsman.get("source_url"), "fetched_at": ombudsman.get("fetched_at"), "notes": ombudsman.get("notes", "Município informado no registro da ouvidoria estadual; não é o local georreferenciado de uma ocorrência."), **ombudsman["municipalities"].get(code, {"total": 0, "by_type": {}, "by_status": {}})}
     sinisa = load_file(request, "sinisa-municipalities.json", {})
     record = sinisa.get(code)
-    return {"municipality_code": code, "health": snapshot(request, "cnes", code), "works": snapshot(request, "obrasgov", code), "funding": snapshot(request, "transparencia", code), "education": school_items(request, code), "sanitation_management": {"available": record is not None, "record": record, "manifest": load_file(request, "sinisa-manifest.json", {}), "notes": "SINISA Gestão Municipal, edição 2024, referência 2023. Declarações municipais de gestão; não representam cobertura por bairro."}, "ombudsman": omb, "falabr": {"available": False, "authentication_required": True, "documentation_url": "https://falabr.cgu.gov.br/help", "public_dashboard_url": "https://centralpaineis.cgu.gov.br/visualizar/resolveu", "notes": "A API operacional exige conta webservice e token autorizados pela CGU. O Painel Resolveu é público; a ouvidoria estadual exibida aqui é outra base."}}
+    return {"municipality_code": code, "health": snapshot(request, "cnes", code), "works": snapshot(request, "obrasgov", code), "funding": snapshot(request, "transparencia", code), "education": school_items(request, code), "sanitation_management": {"available": record is not None, "record": record, "manifest": load_file(request, "sinisa-manifest.json", {}), "notes": "SINISA Gestão Municipal, edição 2024, referência 2023. Declarações municipais de gestão; não representam cobertura por bairro."}, "ombudsman": omb, "falabr": falabr_context(request, code)}
 
 
 def context_indicators(request, code):
@@ -115,7 +136,23 @@ def augment_sources(request, original):
             "notes": "Agrupadas em dossiês por órgão, tema, município informado e ano.",
         }
     if "fala-br" in result:
-        result["fala-br"]["notes"] = "GET de manifestações retornou HTTP 401 sem token. Exige conta webservice autorizada. Painel público: https://centralpaineis.cgu.gov.br/visualizar/resolveu."
+        result["fala-br"]["notes"] = "Os endpoints operacionais exigem conta webservice autorizada."
+    public_falabr = load_file(request, "falabr-public.json")
+    if public_falabr:
+        result["fala-br-public"] = {
+            "id": "fala-br-public",
+            "name": "Fala.BR · dados abertos da CGU",
+            "organization": "CGU",
+            "url": public_falabr["source_url"],
+            "description": "Reclamações federais por município onde os fatos foram declarados e por ano.",
+            "status": "active",
+            "last_synced": public_falabr["fetched_at"],
+            "reference": ", ".join(public_falabr["years"]),
+            "granularity": "municipality",
+            "records": sum(year["accepted"] for year in public_falabr["quality"].values()),
+            "notes": "Publicação mensal da CGU. O INVISIVEL preserva somente contagens anuais por município.",
+            "stale": load_file(request, "refresh-status.json", {}).get("sync_falabr_public") == "failed",
+        }
     mappings=[('services-manifest.json',{'cnes':'cnes','obrasgov':'obrasgov','transparencia':'portal-transparencia'}),('es-manifest.json',{'sedu-schools':'sedu-es','ouvidoria-es':'ouvidoria-es'})]
     for manifest_name,ids in mappings:
         for error in load_file(request,manifest_name,{}).get('errors',[]):
