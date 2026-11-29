@@ -26,6 +26,8 @@ RESOURCES = {
     2026: '46ddbf22-cc80-49f3-812a-ae7c6ac88d97',
     2025: 'edbe3888-9138-4174-b52f-52394ef025cb',
 }
+ANNUAL_NAME = re.compile(r'manifestacoes da ouvidoria (20\d{2})')
+RESOURCE_ID = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 FIELDS = ('_id', 'Ano', 'TipoManifestacao', 'Orgao', 'Assunto', 'Municipio',
           'Situacao', 'DataRegistro', 'DataSituacao')
 DEFAULT_SNAPSHOT = Path(__file__).resolve().parents[1] / 'data/official/reported-problems-es.json.gz'
@@ -99,6 +101,29 @@ def _key(value) -> str:
     return ' '.join(''.join(c for c in normalize('NFKD', value) if not combining(c)).casefold().split())
 
 
+def _annual_year(resource):
+    match = ANNUAL_NAME.fullmatch(_key(resource.get('name')))
+    if match and RESOURCE_ID.fullmatch(resource.get('id', '')):
+        year = int(match[1])
+        if year > max(RESOURCES):
+            return year
+    return None
+
+
+def _resource_years(resources):
+    known = {resource_id: year for year, resource_id in RESOURCES.items()}
+    years = {}
+    for resource in resources:
+        resource_id = resource['id']
+        year = known.get(resource_id)
+        if year is None and resource.get('source_url') == f'{DATASET}/resource/{resource_id}':
+            year = _annual_year(resource)
+        if year is None or year != resource.get('year') or year in years.values():
+            raise ValueError('Recurso oficial divergente ou ano duplicado')
+        years[resource_id] = year
+    return years
+
+
 _REVIEWED_PAIRS = {(_key(subject), agency): category
                    for category, agencies, subjects in MAPPING_RULES
                    for subject in subjects for agency in agencies}
@@ -163,10 +188,12 @@ def normalize_records(resource_rows: dict[str, list[dict]], catalog: dict,
     total = 0
     date_quality = {'future_date_rows': 0, 'malformed_date_rows': 0}
     fetched_day = datetime.fromisoformat(fetched_at).date()
+    resource_years = (_resource_years(resources) if resources is not None
+                      else {resource_id: year for year, resource_id in RESOURCES.items()})
     for source_key, source_rows in resource_rows.items():
-        if source_key not in RESOURCES.values():
+        if source_key not in resource_years:
             raise ValueError('Recurso oficial não cadastrado')
-        expected_year = next(year for year, resource in RESOURCES.items() if resource == source_key)
+        expected_year = resource_years[source_key]
         for row in source_rows:
             total += 1
             types[str(row.get('TipoManifestacao') or 'Não informado')] += 1
@@ -246,7 +273,7 @@ def normalize_records(resource_rows: dict[str, list[dict]], catalog: dict,
     return {
         'schema_version': 1, 'fetched_at': fetched_at,
         'resources': resources if resources is not None else [
-            {'id': key, 'year': next(y for y, r in RESOURCES.items() if r == key),
+            {'id': key, 'year': resource_years[key],
              'total_rows': len(value)} for key, value in sorted(resource_rows.items())
         ],
         'quality': {
@@ -288,9 +315,19 @@ def fetch_snapshot(catalog: dict, client=None) -> dict:
             return fetch_snapshot(catalog, client)
     package = _get(client, 'package_show', {'id': 'manifestacoes-da-ouvidoria'})
     available = {r['id']: r for r in package['resources']}
+    annual_resources = list(RESOURCES.items())
+    future_years = set()
+    for resource in available.values():
+        year = _annual_year(resource)
+        if year is None or not resource.get('datastore_active'):
+            continue
+        if year in future_years:
+            raise ValueError('Mais de um recurso candidato para o mesmo ano')
+        future_years.add(year)
+        annual_resources.append((year, resource['id']))
     data, metadata = {}, []
     fetched_at = datetime.now(UTC).isoformat(timespec='seconds').replace('+00:00', 'Z')
-    for year, resource_id in RESOURCES.items():
+    for year, resource_id in sorted(annual_resources, reverse=True):
         resource = available[resource_id]
         if not resource.get('datastore_active') or str(year) not in resource['name']:
             raise ValueError('Metadados do recurso oficial divergentes')
@@ -305,6 +342,8 @@ def fetch_snapshot(catalog: dict, client=None) -> dict:
             if total is not None and total != page['total']:
                 raise ValueError('A fonte mudou durante a coleta; repetir a importação')
             total = page['total']
+            if page.get('fields') and not set(FIELDS).issubset(field['id'] for field in page['fields']):
+                raise ValueError('O recurso oficial deixou de fornecer campos necessários')
             records = [{field: r.get(field) for field in FIELDS} for r in page['records']]
             if not records and len(rows) != total:
                 raise ValueError('Paginação incompleta na fonte oficial')
@@ -340,13 +379,13 @@ def import_snapshot(db, path: str | Path = DEFAULT_SNAPSHOT) -> dict:
     snapshot = json.loads(gzip.decompress(compressed))
     if snapshot.get('schema_version') != 1:
         raise ValueError('Versão do snapshot oficial incompatível')
-    managed = {resource['id'] for resource in snapshot['resources']}
+    managed = _resource_years(snapshot['resources'])
     incoming = snapshot['issues']
     incoming_ids = {row['id'] for row in incoming}
     records = snapshot['records']
     record_ids = {row['id'] for row in records}
-    if (not managed or not managed.issubset(RESOURCES.values())
-            or any(row['source_key'] not in managed or row['issue_id'] not in incoming_ids for row in records)
+    if (not managed or any(managed.get(row['source_key']) != row['year'] or row['issue_id'] not in incoming_ids
+                           for row in records)
             or len(record_ids) != len(records) or len(incoming_ids) != len(incoming)
             or snapshot['quality']['accepted_rows'] != len(records)
             or snapshot['quality']['dossiers'] != len(incoming)):

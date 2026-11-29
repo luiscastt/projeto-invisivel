@@ -15,13 +15,14 @@ def test_cnes_requires_municipality_and_removes_contact_personal_fields():
         normalize_cnes([{**rows[0], "codigo_municipio": 320530}], "3205002")
 
 
-def test_cnes_offset_is_page_not_record_offset_and_has_repeat_protection():
+def test_cnes_uses_row_offsets_and_collects_all_pages():
     calls = []
     def fetch(url, params=None, headers=None):
         calls.append(params["offset"])
-        return {"estabelecimentos": [{"codigo_cnes": i + 1, "codigo_municipio": 320500, "nome_fantasia": "Unidade"} for i in range(20)] if params["offset"] == 0 else []}
-    assert len(collect_cnes("3205002", fetch)) == 20
-    assert calls == [0, 1]
+        offset = params["offset"]
+        return {"estabelecimentos": [{"codigo_cnes": i + 1} for i in range(offset, min(offset + 20, 21))]}
+    assert len(collect_cnes("3205002", fetch)) == 21
+    assert calls == [0, 20, 21]
 
 
 def test_works_keep_project_identity_and_official_missing_coordinates():

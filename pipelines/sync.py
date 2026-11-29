@@ -163,6 +163,7 @@ def _national_source(cache: dict, fetched: dict, output: Path) -> dict:
 
 
 def _sources(cache: dict, fetched: dict, output: Path) -> list[dict]:
+    previous_sources = {item["id"]: item for item in _read_json(output, "sources.json", [])}
     return [
         _source(
             "ibge-localidades", "Localidades", "IBGE", STATES_URL,
@@ -195,12 +196,17 @@ def _sources(cache: dict, fetched: dict, output: Path) -> list[dict]:
             records=len(PILOTS), synced=max(fetched[f"geometry-{code}"]["fetched_at"] for code in PILOTS),
         ),
         *[
-            _source(
-                f"bairros-{code}", f"Limites de bairros · {city}", f"Prefeitura de {city}", NEIGHBORHOOD_LAYERS[code],
-                description, "Camada municipal", "neighborhood", notes,
-                records=len(cache[f"neighborhoods-{code}.json"]),
-                synced=fetched[f"neighborhoods-{code}"]["fetched_at"],
-            )
+            {
+                **_source(
+                    f"bairros-{code}", f"Limites de bairros · {city}", f"Prefeitura de {city}", NEIGHBORHOOD_LAYERS[code],
+                    description, "Camada municipal", "neighborhood", notes,
+                    records=len(cache[f"neighborhoods-{code}.json"]),
+                    synced=fetched.get(f"neighborhoods-{code}", {}).get(
+                        "fetched_at", previous_sources.get(f"bairros-{code}", {}).get("last_synced"),
+                    ),
+                ),
+                "stale": f"neighborhoods-{code}" not in fetched,
+            }
             for code, city, description, notes in (
                 ("3205002", "Serra", "Limites conforme Lei Municipal 4.514/2016.", "A camada inclui a Área Rural."),
                 ("3205309", "Vitória", "Limites de bairros divulgados pelo GeoWeb.", "Camada 32 do serviço HubGeoweb."),
@@ -249,7 +255,7 @@ def _sources(cache: dict, fetched: dict, output: Path) -> list[dict]:
     ]
 
 
-def _build_snapshot(payloads: dict, fetched: dict) -> dict:
+def _build_snapshot(payloads: dict, fetched: dict, cached_layers: dict) -> dict:
     assert_sewer_series(payloads["sanitation"])
     centers = {code: boundary_center(payloads[f"geometry-{code}"], code) for code in PILOTS}
     cache = {
@@ -259,7 +265,10 @@ def _build_snapshot(payloads: dict, fetched: dict) -> dict:
         cache[f"indicators-{code}.json"] = _indicators(code, payloads, fetched)
         cache[f"geometry-{code}.json"] = payloads[f"geometry-{code}"]
         layer = f"neighborhoods-{code}"
-        cache[f"{layer}.json"] = normalize_neighborhoods(payloads[layer], code, URLS[layer])
+        cache[f"{layer}.json"] = (
+            normalize_neighborhoods(payloads[layer], code, URLS[layer])
+            if layer in payloads else cached_layers[layer]
+        )
     return cache
 
 
@@ -280,6 +289,7 @@ def run_sync(output: Path | str = Path("data/official"), *, source: OfficialSour
     fetched: dict = {}
     errors: list[dict] = []
     warnings: list[dict] = []
+    cached_layers = {}
     with ThreadPoolExecutor(max_workers=6) as executor:
         futures = {executor.submit(source.fetch, url): key for key, url in URLS.items()}
         for future in as_completed(futures):
@@ -287,12 +297,16 @@ def run_sync(output: Path | str = Path("data/official"), *, source: OfficialSour
             try:
                 payloads[key], fetched[key] = future.result()
             except Exception as exc:
-                problems = warnings if key == NATIONAL_JOB else errors
+                if key.startswith("neighborhoods-"):
+                    previous_layer = _read_json(output, f"{key}.json", None)
+                    if isinstance(previous_layer, list) and previous_layer:
+                        cached_layers[key] = previous_layer
+                problems = warnings if key == NATIONAL_JOB or key in cached_layers else errors
                 problems.append({"job": key, "url": URLS[key], "message": str(exc)})
     written: list[str] = []
     if not errors:
         try:
-            snapshot = _build_snapshot(payloads, fetched)
+            snapshot = _build_snapshot(payloads, fetched, cached_layers)
             if NATIONAL_JOB in payloads:
                 try:
                     pilot_values = {

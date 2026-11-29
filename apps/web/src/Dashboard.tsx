@@ -113,7 +113,7 @@ export default function Dashboard() {
     );
   const counts = summary.data?.counts;
   const officialSources = summary.data?.coverage?.official_problem_sources ?? (
-    city.code.startsWith("32") ? ["Ouvidoria estadual do Espírito Santo · 2025–2026"] : []
+    city.code.startsWith("32") ? ["Ouvidoria estadual do Espírito Santo"] : []
   );
   const cards = [
     {

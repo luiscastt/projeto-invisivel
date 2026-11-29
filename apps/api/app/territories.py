@@ -140,7 +140,14 @@ def summary(code: str, request: Request, demo: bool = False, db: Session = Depen
     official = db.scalar(select(func.count()).select_from(Issue).where(*filters, Issue.origin == "official")) or 0
     issue_ids = select(Issue.id).where(*filters)
     official_records = db.scalar(select(func.count()).select_from(OfficialRecord).where(OfficialRecord.issue_id.in_(issue_ids))) or 0
-    return {"municipality": m, "counts": {"total": count, "unresolved": count - resolved - unknown, "not_assessed": unknown, "official_issues": official, "community_issues": count - official, "official_records": official_records, "resolved": resolved, "reports": db.scalar(select(func.count()).select_from(Report).where(Report.issue_id.in_(issue_ids), Report.moderation_status == "approved")) or 0, "evidence": db.scalar(select(func.count()).select_from(Evidence).where(Evidence.issue_id.in_(issue_ids), Evidence.approved == True)) or 0}, "indicators": indicators(request, code), "coverage": {"official_problem_sources": ["Ouvidoria estadual do ES · 2025–2026"] if code.startswith("32") and (request.app.state.settings.official_dir / "reported-problems-es.json.gz").is_file() else [], "neighborhoods": len(neighborhoods(request, code)), "boundaries_available": geometry(request, code) is not None}, "assessment": {"score": None, "reason": "Sem avaliação composta: indicadores de períodos e metodologias diferentes não são somados. Ausência de relatos não significa ausência de problemas."}}
+    sources = []
+    if code.startswith("32"):
+        manifest = load_file(request, "reported-problems-manifest.json", {})
+        years = sorted({resource["year"] for resource in manifest.get("resources", [])})
+        if years:
+            period = ", ".join(map(str, years))
+            sources.append(f"Ouvidoria estadual do Espírito Santo · {period}")
+    return {"municipality": m, "counts": {"total": count, "unresolved": count - resolved - unknown, "not_assessed": unknown, "official_issues": official, "community_issues": count - official, "official_records": official_records, "resolved": resolved, "reports": db.scalar(select(func.count()).select_from(Report).where(Report.issue_id.in_(issue_ids), Report.moderation_status == "approved")) or 0, "evidence": db.scalar(select(func.count()).select_from(Evidence).where(Evidence.issue_id.in_(issue_ids), Evidence.approved == True)) or 0}, "indicators": indicators(request, code), "coverage": {"official_problem_sources": sources, "neighborhoods": len(neighborhoods(request, code)), "boundaries_available": geometry(request, code) is not None}, "assessment": {"score": None, "reason": "Sem avaliação composta: indicadores de períodos e metodologias diferentes não são somados. Ausência de relatos não significa ausência de problemas."}}
 
 
 @router.get("/sources")

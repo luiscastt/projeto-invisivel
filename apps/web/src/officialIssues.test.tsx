@@ -80,7 +80,7 @@ it("shows source metadata and processing status separately from resolution witho
 });
 it("states the limited Espírito Santo source scope on the non-demo dashboard", () => {
   render(<MemoryRouter><Dashboard/></MemoryRouter>);
-  expect(screen.getByText(/Ouvidoria estadual do Espírito Santo · 2025–2026/)).toBeTruthy();
+  expect(screen.getByText(/Ouvidoria estadual do Espírito Santo/)).toBeTruthy();
   expect(screen.getByText(/não inclui todas as manifestações nem todos os canais municipais e federais/)).toBeTruthy();
 });
 it("explains an archived source dossier without inferring resolution", () => {

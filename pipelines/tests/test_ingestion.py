@@ -145,6 +145,24 @@ def test_optional_national_failure_with_previous_cache_keeps_last_good_data(tmp_
     assert sources["ibge-censo-populacao-nacional"]["last_synced"] == FETCHED_AT
 
 
+def test_municipal_map_timeout_preserves_layer_and_refreshes_ibge(tmp_path):
+    source = FixtureSource()
+    run_sync(tmp_path, source=source)
+    layer = tmp_path / "neighborhoods-3205002.json"
+    original = layer.read_bytes()
+    source.failures.add("neighborhoods-3205002")
+
+    report = run_sync(tmp_path, source=source)
+
+    assert report["status"] == "completed"
+    assert "catalog.json" in report["files"]
+    assert [warning["job"] for warning in report["warnings"]] == ["neighborhoods-3205002"]
+    assert layer.read_bytes() == original
+    sources = {item["id"]: item for item in read(tmp_path, "sources.json")}
+    assert sources["bairros-3205002"]["stale"]
+    assert sources["bairros-3205002"]["last_synced"] == FETCHED_AT
+
+
 def test_optional_national_failure_without_cache_is_unavailable(tmp_path):
     source = FixtureSource()
     source.failures.add("population-national")

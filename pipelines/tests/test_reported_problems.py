@@ -126,33 +126,45 @@ def test_import_is_idempotent_and_refresh_preserves_moderation_and_user_sources(
         assert db.scalar(select(func.count()).select_from(IngestionJob)) == 2
 
 
-def test_fetch_requests_only_allowlisted_columns_and_keeps_catalog_metadata():
+def test_fetch_discovers_new_year_and_keeps_allowlisted_columns_and_catalog_metadata(tmp_path):
     import httpx
     requests = []
+    new_id = '6a47bcf8-c72f-4dd5-942c-6f1232bfbc1a'
+    resources = {**pipeline.RESOURCES, 2027: new_id}
+
     def handle(request):
         requests.append(request)
         if request.url.path.endswith('package_show'):
             return httpx.Response(200, json={'success': True, 'result': {
                 'organization': {'title': 'SECONT-ES'}, 'metadata_modified': '2026-11-19',
                 'license_title': 'CC0', 'resources': [
-                    {'id': resource, 'name': f'Ouvidoria {year}', 'datastore_active': True,
-                     'last_modified': '2026-11-19'} for year, resource in pipeline.RESOURCES.items()
+                    {'id': resource, 'name': f'Manifestações da Ouvidoria {year}',
+                     'datastore_active': True, 'last_modified': '2026-11-19'}
+                    for year, resource in resources.items()
                 ],
             }})
         assert request.url.params['fields'] == ','.join(pipeline.FIELDS)
         assert request.url.params['sort'] == '_id asc'
         assert request.url.params['offset'] == '0'
-        year = next(year for year, resource in pipeline.RESOURCES.items()
+        year = next(year for year, resource in resources.items()
                     if resource == request.url.params['resource_id'])
         return httpx.Response(200, json={'success': True, 'result': {
             'total': 1, 'total_was_estimated': False, 'records': [row(Ano=year)],
         }})
     with httpx.Client(transport=httpx.MockTransport(handle)) as client:
         result = pipeline.fetch_snapshot(CATALOG, client)
-    assert len(result['records']) == 2
-    assert len(requests) == 3
+    assert len(result['records']) == 3
+    assert len(requests) == 4
     assert result['resources'][0]['publisher'] == 'SECONT-ES'
+    assert result['resources'][0]['id'] == new_id
     assert 'SECRET-' not in json.dumps(result)
+    from app.db import Base
+    engine = create_engine('sqlite://')
+    Base.metadata.create_all(engine)
+    path = tmp_path / 'complaints.json.gz'
+    path.write_bytes(gzip.compress(json.dumps(result).encode()))
+    with Session(engine) as db:
+        assert pipeline.import_snapshot(db, path)['records_upserted'] == 3
 
 
 def test_rejects_duplicate_conflicting_source_ids():

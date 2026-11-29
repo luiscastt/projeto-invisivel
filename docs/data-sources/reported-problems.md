@@ -11,7 +11,9 @@ SECONT/ES, conjunto [Manifestações da Ouvidoria](https://dados.es.gov.br/datas
 - Campos solicitados: `_id`, `Ano`, `TipoManifestacao`, `Orgao`, `Assunto`, `Municipio`, `Situacao`, `DataRegistro`, `DataSituacao`.
 - Protocolos, nomes, sexo, identificação e narrativas não são coletados nem publicados pelo pipeline.
 
-Foram lidas 50.736 linhas. O recorte conservador de reclamações sobre serviços coletivos, com pares assunto/órgão explicitamente revisados, aceitou **15.172 registros**, agrupados em **1.606 dossiês** nos 78 municípios do ES.
+A coleta verifica diariamente o catálogo e incorpora novas edições anuais com cadastro ativo no CKAN, nome no padrão `Manifestações da Ouvidoria AAAA` e os mesmos campos públicos. Uma edição ambígua ou incompatível mantém a última versão publicada dos dossiês.
+
+Na carga inicial, foram lidas 50.736 linhas. O recorte conservador de reclamações sobre serviços coletivos, com pares assunto/órgão explicitamente revisados, aceitou **15.172 registros**, agrupados em **1.606 dossiês** nos 78 municípios do ES.
 
 | Município informado na fonte | Registros aceitos | Dossiês temáticos |
 | --- | ---: | ---: |

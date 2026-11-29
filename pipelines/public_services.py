@@ -58,8 +58,8 @@ def normalize_cnes(rows, code):
 
 def collect_cnes(code, fetch):
     rows, seen = [], set()
-    for page in range(500):
-        body = fetch(CNES, params={"codigo_municipio": code[:6], "status": 1, "limit": 20, "offset": page})
+    for _ in range(500):
+        body = fetch(CNES, params={"codigo_municipio": code[:6], "status": 1, "limit": 20, "offset": len(rows)})
         batch = body.get("estabelecimentos") if isinstance(body, dict) else None
         if not isinstance(batch, list):
             raise ValueError("Resposta CNES incompatível")

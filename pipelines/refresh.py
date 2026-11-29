@@ -62,6 +62,8 @@ def refresh(output=Path("data/official")):
                     source = error.get("source") or error.get("job") or collector.__name__
                     detail = error.get("status_code") or error.get("error_type") or "falha de coleta"
                     print(f"{source} {error.get('municipality_code', '')}: {detail}", flush=True)
+                for warning in result.get("warnings", []):
+                    print(f"{warning['job']}: atualização indisponível nesta coleta", flush=True)
                 files = sorted(staging.glob("*.json*"))
                 changed = []
                 for file in files:

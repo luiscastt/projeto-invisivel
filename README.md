@@ -18,7 +18,7 @@ As fichas informam cobertura e data da coleta publicada. Veja o [método dos dos
 
 ## Atualização automática
 
-O workflow **Atualizar fontes oficiais** roda diariamente, às 06h23 de Brasília, sujeito ao agendamento do GitHub. Ele consulta as fontes já conectadas, preserva o recorte anterior quando a coleta falha e publica alterações relevantes na branch principal. A integração Git da Vercel publica a nova versão, e o backend reconcilia os dossiês com o banco. A atualização segue a periodicidade da coleta e a disponibilidade das APIs. Mudanças em documentos sem API compatível, como a planilha SINISA, exigem nova importação.
+O workflow **Atualizar fontes oficiais** roda diariamente, às 06h23 de Brasília, sujeito ao agendamento do GitHub. Ele consulta as fontes conectadas, incluindo novas edições anuais compatíveis no catálogo da ouvidoria estadual. Quando a coleta falha, preserva o recorte anterior da fonte afetada e publica as alterações disponíveis na branch principal. A integração Git da Vercel publica a nova versão, e o backend reconcilia os dossiês com o banco. Mudanças em documentos sem API compatível, como a planilha SINISA, exigem nova importação.
 
 O Portal da Transparência precisa do secret de repositório `PORTAL_TRANSPARENCIA_API_KEY` para coleta agendada. A API operacional do Fala.BR exige autorização da CGU, credenciais da aplicação e usuário de serviço ativo. Uma conta pessoal gov.br não fornece esse acesso. O catálogo aponta para os canais públicos enquanto a integração institucional permanece pendente.
 
