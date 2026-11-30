@@ -9,12 +9,16 @@ Em Serra, o recorte inicial de 2025–2026 reuniu **3.418 reclamações oficiais
 | Fonte | Uso |
 | --- | --- |
 | IBGE | Municípios, malhas e indicadores demográficos |
-| CNES, Obrasgov e Portal da Transparência | Saúde, obras e convênios no recorte piloto |
+| CNES | Estabelecimentos ativos com atendimento ambulatorial pelo SUS declarado nos municípios piloto |
+| Prefeituras da Serra e de Vitória | Escolas municipais e obras municipais |
+| Portal da Transparência | Convênios federais com beneficiários no município e valores do acordo e da liberação |
 | SEDU/ES e SINISA | Escolas estaduais e gestão municipal do saneamento |
 | SECONT/ES | Agregados e dossiês temáticos a partir de reclamações públicas |
 | CGU | Estatísticas municipais de reclamações federais do Fala.BR e acesso ao Painel Resolveu? |
 
 As fichas informam cobertura e data da coleta publicada. Veja o [método dos dossiês](docs/data-sources/reported-problems.md), [ouvidoria e educação](docs/data-sources/ouvidoria-educacao.md) e [SINISA](docs/data-sources/sinisa-2024.md).
+
+Obras são agrupadas em **Em andamento**, **Concluída** e **Em planejamento** conforme a situação oficial. Na Serra, o Portal de Obras sustenta as categorias de execução e conclusão, e o GeoSerra fornece o recorte de planejamento de escolas municipais. Em Vitória, as três situações vêm da camada Obras Públicas do GeoWeb. A aba **Repasses federais** explica como consultar a finalidade de um convênio e o valor liberado.
 
 ## Atualização automática
 

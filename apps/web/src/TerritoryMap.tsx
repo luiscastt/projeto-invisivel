@@ -310,7 +310,10 @@ export default function TerritoryMap({
           if(map.getLayer("facilities")){
             const hit=map.queryRenderedFeatures(e.point,{layers:["facilities"]})[0];
             if(hit&&hit.geometry.type==='Point'){
-              const text=(hit.properties?.kind==='work'?'Obrasgov':hit.properties?.category==='health'?'CNES':'Escola estadual')+' · '+String(hit.properties?.name||'Registro oficial');
+              const label = hit.properties?.kind === "work" ? "Obra municipal"
+                : hit.properties?.category === "health" ? "Atendimento SUS · CNES"
+                : hit.properties?.network === "municipal" ? "Escola municipal" : "Escola estadual";
+              const text = label + " · " + String(hit.properties?.name || "Registro oficial");
               new Popup().setLngLat(hit.geometry.coordinates as Point).setText(text).addTo(map);
             }
           }

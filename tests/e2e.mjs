@@ -31,6 +31,14 @@ try{
  await visit('/dados');await page.getByRole('heading',{name:'Saúde · Serra',exact:true}).waitFor();await page.getByRole('tab',{name:'Educação',exact:true}).click();await page.getByRole('heading',{name:'Educação · Serra',exact:true}).waitFor();await page.getByRole('tab',{name:'Saneamento',exact:true}).click();await page.getByRole('heading',{name:'SINISA · Gestão Municipal',exact:true}).waitFor();await page.getByRole('tab',{name:'Ouvidoria',exact:true}).click();await page.getByRole('heading',{name:/^Ouvidoria estadual/}).waitFor();
  await page.getByRole('heading',{name:'Fala.BR · reclamações a órgãos federais'}).waitFor();
  await page.getByRole('link',{name:'Dados abertos da CGU'}).waitFor();
+ await page.getByRole('tab',{name:'Educação',exact:true}).click();
+ await page.getByLabel('Rede de ensino').selectOption('municipal');
+ assert(await page.getByText('Rede municipal',{exact:true}).count()>1);
+ await page.getByRole('tab',{name:'Obras',exact:true}).click();
+ await page.getByLabel('Situação da obra').selectOption('planning');
+ assert(await page.getByText('Em planejamento',{exact:true}).count()>1);
+ await page.getByRole('tab',{name:'Repasses federais',exact:true}).click();
+ await page.getByText(/Convênios são acordos que permitem à União repassar dinheiro/).waitFor();
  console.log('PASS official health, education, SINISA and state/federal ombudsman context');
  await visit('/');await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:'work/mobile-final.png',fullPage:true});
  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:'work/desktop-final.png',fullPage:true});

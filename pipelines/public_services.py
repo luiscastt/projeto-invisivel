@@ -17,7 +17,11 @@ from .sync import _atomic_json
 CNES = "https://apidadosabertos.saude.gov.br/cnes/estabelecimentos"
 OBRAS = "https://api-publica.obrasgov.gestao.gov.br/obras"
 PORTAL = "https://api.portaldatransparencia.gov.br/api-de-dados/convenios"
-ALLOWED = {"apidadosabertos.saude.gov.br", "api-publica.obrasgov.gestao.gov.br", "api.portaldatransparencia.gov.br", "dados.es.gov.br"}
+ALLOWED = {
+    "apidadosabertos.saude.gov.br", "api-publica.obrasgov.gestao.gov.br",
+    "api.portaldatransparencia.gov.br", "dados.es.gov.br", "mapas.serra.es.gov.br",
+    "portalobras.serra.es.gov.br", "gis.vitoria.es.gov.br",
+}
 
 
 def number(value):
@@ -166,7 +170,7 @@ class PublicAPI:
             time.sleep(1 + attempt * 2)
 
 
-def sync_services(output, codes=PILOTS, fetch=None, transparency_key=None):
+def sync_services(output, codes=PILOTS, fetch=None, transparency_key=None, *, include_obrasgov=False):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     live = PublicAPI() if fetch is None else None
@@ -175,7 +179,9 @@ def sync_services(output, codes=PILOTS, fetch=None, transparency_key=None):
     manifest = {"fetched_at": utc_now(), "jobs": [], "errors": []}
     try:
         for code in codes:
-            tasks = [("cnes", lambda: normalize_cnes(collect_cnes(code, fetch), code), CNES, "Cadastros ativos de estabelecimentos; inclui rede privada. Não comprova disponibilidade de atendimento."), ("obrasgov", lambda: normalize_works(collect_works(code, fetch), code), f"{OBRAS}/geometria?cod_ibge={code}", "Projetos com geometria vinculada ao município; cobertura federal não é inventário completo de obras municipais.")]
+            tasks = [("cnes", lambda: normalize_cnes(collect_cnes(code, fetch), code), CNES, "Cadastros ativos de estabelecimentos; inclui rede privada. Não comprova disponibilidade de atendimento.")]
+            if include_obrasgov:
+                tasks.append(("obrasgov", lambda: normalize_works(collect_works(code, fetch), code), f"{OBRAS}/geometria?cod_ibge={code}", "Projetos com geometria vinculada ao município; cobertura federal não é inventário completo de obras municipais."))
             if key:
                 tasks.append(("transparencia", lambda: normalize_funding(collect_funding(code, fetch, key), code), PORTAL, "Convênios com filtro de vigência da API entre 01/01/2020 e 31/12/2030. Valores previstos e liberados não equivalem a custo de reparar problemas."))
             else:

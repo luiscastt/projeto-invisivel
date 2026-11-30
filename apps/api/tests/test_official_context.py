@@ -4,7 +4,8 @@ from pathlib import Path
 
 def test_official_context_is_separate_from_community_issues(client, app):
     root = app.state.settings.official_dir
-    (root / "cnes-3205002.json").write_text(json.dumps({"items": [{"id": "0000001", "name": "UBS teste", "category": "health", "latitude": -20.2, "longitude": -40.3, "attends_sus": True}], "total": 1, "complete": True, "fetched_at": "2026-11-20T00:00:00Z", "source_url": "https://apidadosabertos.saude.gov.br/cnes/estabelecimentos", "notes": "Cadastro oficial"}), encoding="utf-8")
+    health = {"id": "0000001", "name": "UBS teste", "category": "health", "latitude": -20.2, "longitude": -40.3, "attends_sus": True}
+    (root / "cnes-3205002.json").write_text(json.dumps({"items": [health, {**health, "id": "0000002", "attends_sus": False}, {**health, "id": "0000003", "attends_sus": None}], "total": 3, "complete": True, "fetched_at": "2026-11-20T00:00:00Z", "source_url": "https://apidadosabertos.saude.gov.br/cnes/estabelecimentos", "notes": "Cadastro oficial"}), encoding="utf-8")
     (root / "schools-es.json").write_text(json.dumps({"type": "FeatureCollection", "features": [{"type": "Feature", "id": "32000123", "properties": {"inep_id": "32000123", "municipality_code": "3205002", "name": "Escola estadual", "network": "state"}, "geometry": {"type": "Point", "coordinates": [-40.3, -20.2]}}]}), encoding="utf-8")
     r = client.get("/api/v1/territories/3205002/context")
     assert r.status_code == 200
@@ -16,6 +17,7 @@ def test_official_context_is_separate_from_community_issues(client, app):
     assert client.get("/api/v1/issues").json()["total"] == 0
     features = client.get("/api/v1/territories/3205002/facilities").json()["features"]
     assert {f["properties"]["category"] for f in features} == {"health", "education"}
+    assert [f["properties"]["id"] for f in features if f["properties"]["kind"] == "health"] == ["0000001"]
 
 
 def test_sinisa_gzip_and_missing_financial_values(client, app):
@@ -47,7 +49,7 @@ def test_public_ombudsman_only_aggregate_and_no_false_falabr_connection(client, 
 
 def test_wrong_official_coordinate_stays_in_list_but_not_map(client, app):
     root=app.state.settings.official_dir
-    (root/'cnes-3205002.json').write_text(json.dumps({'items':[{'id':'123','name':'Unidade com ponto incorreto','category':'health','latitude':-21,'longitude':-41}],'total':1,'complete':True,'fetched_at':'2026-11-20','source_url':'https://apidadosabertos.saude.gov.br','notes':'Cadastro'}),encoding='utf8')
+    (root/'cnes-3205002.json').write_text(json.dumps({'items':[{'id':'123','name':'Unidade com ponto incorreto','category':'health','latitude':-21,'longitude':-41,'attends_sus':True}],'total':1,'complete':True,'fetched_at':'2026-11-20','source_url':'https://apidadosabertos.saude.gov.br','notes':'Cadastro'}),encoding='utf8')
     assert client.get('/api/v1/territories/3205002/context').json()['health']['total']==1
     data=client.get('/api/v1/territories/3205002/facilities').json()
     assert data['features']==[]

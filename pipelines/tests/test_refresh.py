@@ -26,6 +26,7 @@ def test_refresh_preserves_last_good_data_and_ignores_attempt_metadata(tmp_path,
     monkeypatch.setattr(refresh, "sync_es", sync_education)
     monkeypatch.setattr(refresh, "sync_reported_problems", lambda output: {})
     monkeypatch.setattr(refresh, "sync_falabr_public", lambda output: {})
+    monkeypatch.setattr(refresh, "sync_municipal", lambda output: {})
 
     assert refresh.refresh(tmp_path) == 1
     assert json.loads(manifest.read_text())["id"] == "old"

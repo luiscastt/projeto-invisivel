@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 
 from .es_sync import sync_es
 from .falabr_public import sync_falabr_public
+from .municipal_services import sync_municipal
 from .public_services import sync_services
 from .reported_problems import sync_reported_problems
 from .sync import _atomic_json, run_sync
@@ -50,7 +51,7 @@ def refresh(output=Path("data/official")):
 
     failed = False
     status = {}
-    for collector in (run_sync, sync_services, sync_es, complaints, sync_falabr_public):
+    for collector in (run_sync, sync_services, sync_municipal, sync_es, complaints, sync_falabr_public):
         with TemporaryDirectory() as tmp:
             staging = Path(tmp) / "official"
             shutil.copytree(output, staging)
