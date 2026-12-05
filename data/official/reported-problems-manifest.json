@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "fetched_at": "2026-12-04T18:09:32Z",
+  "fetched_at": "2026-12-05T18:14:49Z",
   "resources": [
     {
       "id": "46ddbf22-cc80-49f3-812a-ae7c6ac88d97",
@@ -12,7 +12,7 @@
       "package_metadata_modified": "2026-11-19T23:26:41.555051",
       "publisher": "SECONT - Secretaria de Estado de Controle e Transparência",
       "license": "Creative Commons CCZero",
-      "fetched_at": "2026-12-04T18:09:32Z",
+      "fetched_at": "2026-12-05T18:14:49Z",
       "requested_fields": [
         "_id",
         "Ano",
@@ -35,7 +35,7 @@
       "package_metadata_modified": "2026-11-19T23:26:41.555051",
       "publisher": "SECONT - Secretaria de Estado de Controle e Transparência",
       "license": "Creative Commons CCZero",
-      "fetched_at": "2026-12-04T18:09:32Z",
+      "fetched_at": "2026-12-05T18:14:49Z",
       "requested_fields": [
         "_id",
         "Ano",
@@ -53,7 +53,7 @@
     "total_rows": 50736,
     "accepted_rows": 15172,
     "dossiers": 1606,
-    "future_date_rows": 81,
+    "future_date_rows": 37,
     "malformed_date_rows": 0,
     "rejected_rows": 35564,
     "rejected_by_reason": {
@@ -1321,8 +1321,8 @@
     }
   },
   "file": "reported-problems-es.json.gz",
-  "snapshot_sha256": "ba557a1d4332e0184ddb1d3a90c18d0288c764894c7914b0a122bd9b127af190",
-  "bytes": 1139725,
+  "snapshot_sha256": "008ecd1f913ecd649af4071cd341b591f6aba57ccfbba425751835634c864583",
+  "bytes": 1139635,
   "grouping": "declared municipality + agency + exact normalized subject + year",
   "limitations": [
     "Dossiês temáticos não são ocorrências físicas distintas.",
