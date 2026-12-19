@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "fetched_at": "2026-12-07T23:02:37Z",
+  "fetched_at": "2026-12-19T15:10:08Z",
   "resources": [
     {
       "id": "46ddbf22-cc80-49f3-812a-ae7c6ac88d97",
@@ -8,11 +8,11 @@
       "name": "Manifestações da Ouvidoria 2026",
       "total_rows": 23200,
       "source_url": "https://dados.es.gov.br/dataset/manifestacoes-da-ouvidoria/resource/46ddbf22-cc80-49f3-812a-ae7c6ac88d97",
-      "last_modified": "2026-11-19T23:26:41.460798",
-      "package_metadata_modified": "2026-11-19T23:26:41.555051",
+      "last_modified": "2026-12-18T20:37:42.867190",
+      "package_metadata_modified": "2026-12-18T20:37:42.925138",
       "publisher": "SECONT - Secretaria de Estado de Controle e Transparência",
       "license": "Creative Commons CCZero",
-      "fetched_at": "2026-12-07T23:02:37Z",
+      "fetched_at": "2026-12-19T15:10:08Z",
       "requested_fields": [
         "_id",
         "Ano",
@@ -32,10 +32,10 @@
       "total_rows": 27536,
       "source_url": "https://dados.es.gov.br/dataset/manifestacoes-da-ouvidoria/resource/edbe3888-9138-4174-b52f-52394ef025cb",
       "last_modified": "2026-05-22T01:17:31.249670",
-      "package_metadata_modified": "2026-11-19T23:26:41.555051",
+      "package_metadata_modified": "2026-12-18T20:37:42.925138",
       "publisher": "SECONT - Secretaria de Estado de Controle e Transparência",
       "license": "Creative Commons CCZero",
-      "fetched_at": "2026-12-07T23:02:37Z",
+      "fetched_at": "2026-12-19T15:10:08Z",
       "requested_fields": [
         "_id",
         "Ano",
@@ -1321,8 +1321,8 @@
     }
   },
   "file": "reported-problems-es.json.gz",
-  "snapshot_sha256": "c815194051e1f5ab8f14ec3a673528c1b56aa57ce890e464b3a62616d83c4e67",
-  "bytes": 1139485,
+  "snapshot_sha256": "448c19f2de2ec11da0655ce20849bce58f97192f0fe1e2b6d57c8a834cfb63db",
+  "bytes": 1139532,
   "grouping": "declared municipality + agency + exact normalized subject + year",
   "limitations": [
     "Dossiês temáticos não são ocorrências físicas distintas.",
